@@ -1,6 +1,7 @@
 """speaker request tasks."""
 
 import logging
+from uuid import UUID
 
 from django.conf import settings
 from django.core.mail import send_mail
@@ -38,9 +39,9 @@ def send_speaker_org_request_email(
     event_name: str,
     event_date: str,
     message: str,
-    request_id: int,
+    request_id: UUID,
 ) -> None:
-    """Notify a speaker that an organisation has sent them an official request."""
+    """Notify a speaker that an organization has sent them an official request."""
     html = render_to_string(
         "emails/speaker_org_request_received.html",
         {
@@ -75,7 +76,7 @@ def send_speaker_email_request_email(
     event_name: str,
     event_location: str,
     message: str,
-    request_id: str,
+    request_id: UUID,
 ) -> None:
     """Notify a speaker that someone sent them a direct (non-org) speaking request."""
     html = render_to_string(
@@ -115,7 +116,7 @@ def send_request_accepted_email(
     speaker_profile_url: str,
     dashboard_url: str,
 ) -> None:
-    """Notify the organiser that the speaker accepted their request."""
+    """Notify the organizer that the speaker accepted their request."""
     html = render_to_string(
         "emails/request_accepted.html",
         {
@@ -149,7 +150,7 @@ def send_request_declined_email(
     event_name: str,
     discover_url: str,
 ) -> None:
-    """Notify the organiser that the speaker declined their request."""
+    """Notify the organizer that the speaker declined their request."""
     html = render_to_string(
         "emails/request_rejected.html",
         {

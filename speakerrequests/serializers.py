@@ -9,7 +9,7 @@ class SpeakerRequestSerializer(serializers.ModelSerializer):
     """speaker request serializer."""
 
     class Meta:
-        """Meta class for speaker request serializer."""
+        """Metaclass for speaker request serializer."""
 
         model = SpeakerRequest
         exclude = ["created_at", "updated_at"]
@@ -19,7 +19,7 @@ class EmailRequestsSerializer(serializers.ModelSerializer):
     """Email request serializer."""
 
     class Meta:
-        """Meta class for email request serializer."""
+        """Metaclass for email request serializer."""
 
         model = SpeakerEmailRequests
         exclude = ["created_at", "updated_at"]

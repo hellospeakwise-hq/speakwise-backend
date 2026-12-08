@@ -722,3 +722,44 @@ class TestPurgeUnverifiedAdminView(PurgeFixtureMixin, TestCase):
         self.client.force_login(self.staff)
         self.client.post(self.url, {"days": 30, "confirm": "yes"})
         self.assertTrue(User.objects.filter(pk=self.stale.pk).exists())
+
+
+class TestDeleteAuthenticatedUserView(TestCase):
+    """Ensure authenticated users can permanently delete their own account."""
+
+    def setUp(self):
+        """Create a test user and obtain the delete endpoints."""
+        self.user = User.objects.create_user(
+            username="delete_me",
+            email="deleteme@example.com",
+            password="StrongPassword123!",
+            is_email_verified=True,
+        )
+        self.me_url = reverse("users:retrieve_update_authenticated_user")
+        self.alias_url = reverse("users:delete-account")
+
+    def test_unauthenticated_delete_is_rejected(self):
+        """Anonymous requests cannot delete an account."""
+        response = self.client.delete(self.me_url)
+        self.assertEqual(response.status_code, 401)
+        self.assertTrue(User.objects.filter(pk=self.user.pk).exists())
+
+    def test_authenticated_user_can_delete_via_me_endpoint(self):
+        """Authenticated user can permanently delete their account via DELETE /users/me/."""
+        from rest_framework.test import APIClient
+
+        api_client = APIClient()
+        api_client.force_authenticate(user=self.user)
+        response = api_client.delete(self.me_url)
+        self.assertEqual(response.status_code, 204)
+        self.assertFalse(User.objects.filter(pk=self.user.pk).exists())
+
+    def test_authenticated_user_can_delete_via_alias_endpoint(self):
+        """Authenticated user can delete their account via DELETE /users/auth/delete-account/."""
+        from rest_framework.test import APIClient
+
+        api_client = APIClient()
+        api_client.force_authenticate(user=self.user)
+        response = api_client.delete(self.alias_url)
+        self.assertEqual(response.status_code, 204)
+        self.assertFalse(User.objects.filter(pk=self.user.pk).exists())

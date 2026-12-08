@@ -250,11 +250,11 @@ class PasswordResetConfirmView(APIView):
 
 
 class RetrieveUpdateAuthenticatedUserView(APIView):
-    """View to retrieve and update the authenticated user's details."""
+    """View to retrieve, update, and delete the authenticated user's details."""
 
     def get_permissions(self):
-        """Allow verified users to update; any authenticated user to read."""
-        if self.request.method in ["GET", "HEAD", "OPTIONS"]:
+        """Allow verified users to update; any authenticated user to read or delete."""
+        if self.request.method in ["GET", "HEAD", "OPTIONS", "DELETE"]:
             return [IsAuthenticated()]
         return [IsEmailVerified()]
 
@@ -264,6 +264,13 @@ class RetrieveUpdateAuthenticatedUserView(APIView):
         user = get_object_or_404(User, id=request.user.pk)
         serializer = UserSerializer(user, context={"request": request})
         return Response(serializer.data)
+
+    @extend_schema(responses={204: None})
+    def delete(self, request):
+        """Permanently delete the authenticated user's account and associated data."""
+        user = get_object_or_404(User, id=request.user.pk)
+        user.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
     @extend_schema(responses=UserSerializer, request=UserSerializer)
     def patch(self, request):

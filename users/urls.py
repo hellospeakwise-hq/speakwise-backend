@@ -54,5 +54,10 @@ urlpatterns = [
         auth_views.RetrieveUpdateAuthenticatedUserView.as_view(),
         name="retrieve_update_authenticated_user",
     ),
+    path(
+        "users/auth/delete-account/",
+        auth_views.RetrieveUpdateAuthenticatedUserView.as_view(),
+        name="delete-account",
+    ),
     path("users/", auth_views.UsersListView.as_view(), name="user-list"),
 ]

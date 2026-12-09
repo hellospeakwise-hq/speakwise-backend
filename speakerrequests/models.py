@@ -12,43 +12,10 @@ from speakerrequests.choices import (
 )
 
 
-class SpeakerRequestQuerySet(models.QuerySet):
-    """QuerySet for SpeakerRequests to optimize common queries."""
-
-    def for_organizer(self, user):
-        """Requests for organizations where user is a member."""
-        return self.none()
-
-    def for_speaker(self, user):
-        """Requests sent to this speaker."""
-        return self.filter(speaker__user_account=user)
-
-    def with_prefetches(self):
-        """Common select_related for optimized fetching."""
-        return self.select_related("speaker__user_account", "event")
-
-
-class SpeakerRequestManager(models.Manager):
-    """Manager for SpeakerRequest model."""
-
-    def get_queryset(self):
-        """Use custom QuerySet."""
-        return SpeakerRequestQuerySet(self.model, using=self._db)
-
-    def for_organizer(self, user):
-        """Proxy to QuerySet."""
-        return self.get_queryset().for_organizer(user)
-
-    def for_speaker(self, user):
-        """Proxy to QuerySet."""
-        return self.get_queryset().for_speaker(user)
-
-
 class SpeakerRequest(TimeStampedModel):
     """speaker request model."""
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    objects = SpeakerRequestManager()
 
     speaker = models.ForeignKey(
         SpeakerProfile,

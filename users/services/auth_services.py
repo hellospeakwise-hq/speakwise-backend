@@ -64,7 +64,11 @@ def authenticate_user(email: str, password: str, request=None) -> AbstractBaseUs
     if is_login_locked(email):
         raise ValidationError({"detail": "Unable to log in with provided credentials."})
 
-    user = authenticate(request=request, username=email, password=password)
+    lookup_email = (
+        User.objects.filter(email__iexact=email).values_list("email", flat=True).first()
+        or email
+    )
+    user = authenticate(request=request, username=lookup_email, password=password)
     if user is None:
         record_failed_login(email)
         raise ValidationError({"detail": "Unable to log in with provided credentials."})

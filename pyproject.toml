@@ -92,4 +92,5 @@ dependencies = [
     "beautifulsoup4>=4.15.0",
     "pycountry>=26.2.16",
     "web3>=8.0.0",
+    "stellar-sdk==17.0.2",
 ]

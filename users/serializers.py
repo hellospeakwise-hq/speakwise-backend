@@ -98,7 +98,7 @@ class PasswordResetRequestSerializer(serializers.Serializer):
 
     def validate_email(self, value) -> str:
         """Look up the user for the email without leaking its existence."""
-        user = User.objects.filter(email=value).first()
+        user = User.objects.filter(email__iexact=value).first()
         if user is not None:
             self.context["user"] = user
         return value
@@ -109,16 +109,17 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
 
     email = serializers.EmailField()
     token = serializers.CharField()
-    new_password = serializers.CharField(write_only=True, min_length=8)
+    new_password = serializers.CharField(
+        write_only=True, min_length=8, trim_whitespace=False
+    )
 
     def validate(self, attrs) -> dict:
         """Validate the provided email and token, and ensure the user exists."""
-        try:
-            user = User.objects.get(email=attrs["email"])
-        except User.DoesNotExist:
+        user = User.objects.filter(email__iexact=attrs["email"]).first()
+        if user is None:
             raise serializers.ValidationError(
                 "No user is associated with this email address."
-            ) from None
+            )
 
         token_generator = PasswordResetTokenGenerator()
         if not token_generator.check_token(user, attrs["token"]):

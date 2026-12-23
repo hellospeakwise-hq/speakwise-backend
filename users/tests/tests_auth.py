@@ -314,6 +314,65 @@ class TestPasswordReset(TestCase):
         self.user.refresh_from_db()
         self.assertFalse(self.user.check_password("password"))
 
+    def test_password_reset_clears_failed_login_lockout(self):
+        """Resetting the password clears any active failed-login lockout."""
+        self.user.is_email_verified = True
+        self.user.save(update_fields=["is_email_verified"])
+
+        # Trigger the 3-attempt login lockout before resetting
+        for _ in range(3):
+            failed = self.client.post(
+                reverse("users:login"),
+                {"email": "test@mail.com", "password": "wrongpassword"},
+                format="json",
+            )
+            self.assertEqual(failed.status_code, 400)
+
+        token = PasswordResetTokenGenerator().make_token(self.user)
+        reset_res = self.client.post(
+            reverse("users:password_reset_confirm"),
+            {
+                "email": "test@mail.com",
+                "token": token,
+                "new_password": "newpassword123",
+            },
+            format="json",
+        )
+        self.assertEqual(reset_res.status_code, 200)
+
+        login_res = self.client.post(
+            reverse("users:login"),
+            {"email": "test@mail.com", "password": "newpassword123"},
+            format="json",
+        )
+        self.assertEqual(login_res.status_code, 200)
+        self.assertIn("access", login_res.data)
+
+    def test_password_reset_and_login_case_insensitive_email(self):
+        """Password reset and login work regardless of email casing."""
+        self.user.is_email_verified = True
+        self.user.save(update_fields=["is_email_verified"])
+
+        token = PasswordResetTokenGenerator().make_token(self.user)
+        reset_res = self.client.post(
+            reverse("users:password_reset_confirm"),
+            {
+                "email": "Test@Mail.com",
+                "token": token,
+                "new_password": "newpassword123",
+            },
+            format="json",
+        )
+        self.assertEqual(reset_res.status_code, 200)
+
+        login_res = self.client.post(
+            reverse("users:login"),
+            {"email": "TEST@mail.com", "password": "newpassword123"},
+            format="json",
+        )
+        self.assertEqual(login_res.status_code, 200)
+        self.assertIn("access", login_res.data)
+
 
 class TestUserRegistrationPasswordPolicy(TestCase):
     """Registration enforces the project password policy."""

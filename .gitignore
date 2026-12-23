@@ -92,3 +92,6 @@ test_attendance.csv
 data.json
 datadump.json
 IMPLEMENTATION_PLAN.md
+
+# Local virtualenvs
+test_venv/

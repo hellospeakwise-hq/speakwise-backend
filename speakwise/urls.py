@@ -56,6 +56,7 @@ urlpatterns = [
     path("api/", include("speakerrequests.urls", namespace="speakerrequests")),
     path("api/", include("blogs.urls", namespace="blogs")),
     path("api/", include("badges.urls", namespace="badges")),
+    path("api/", include("gifts.urls", namespace="gifts")),
     path("", include("base.urls", namespace="base")),
     path("ckeditor5/", include("django_ckeditor_5.urls")),
 ]

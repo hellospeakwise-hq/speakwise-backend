@@ -64,6 +64,7 @@ LOCAL_APPS = [
     "speakerrequests",
     "blogs",
     "badges",
+    "gifts",
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -192,6 +193,9 @@ REST_FRAMEWORK = {
         "anon": "1000/hour",
         "user": "5000/hour",
         "register": "5/hour",
+        "gift_intent": "30/hour",
+        "gift_verify": "60/hour",
+        "gift_status": "600/hour",
         "login": "10/minute",
         "otp_verify": "10/minute",
         "otp_resend": "5/minute",
@@ -316,3 +320,31 @@ SPEAKWISE_BADGES_CONTRACT_ADDRESS = os.getenv(
     "0xDe534A43A2f1731bc86E776BAae4178be32B1DFE",
 )
 BASE_RELAYER_PRIVATE_KEY = os.getenv("BASE_RELAYER_PRIVATE_KEY", "")
+
+# Stellar Speaker Gifts configuration
+# Pending gift intents older than this stop auto-polling Horizon and are
+# marked failed (a manual tx-hash verify can still complete them).
+STELLAR_GIFT_INTENT_TTL_HOURS = int(os.getenv("STELLAR_GIFT_INTENT_TTL_HOURS", "24"))
+# Mobile-money gifts via a SEP-24 anchor (testnet: Stellar's reference anchor).
+# The relay account receives the anchor deposit and forwards it to the speaker.
+STELLAR_ANCHOR_HOME_DOMAIN = os.getenv(
+    "STELLAR_ANCHOR_HOME_DOMAIN", "testanchor.stellar.org"
+)
+STELLAR_RELAY_SECRET = os.getenv("STELLAR_RELAY_SECRET", "")
+# Relaying makes SpeakWise briefly custodial, so mainnet needs an explicit opt-in.
+STELLAR_ANCHOR_ALLOW_MAINNET = (
+    os.getenv("STELLAR_ANCHOR_ALLOW_MAINNET", "false").lower() == "true"
+)
+STELLAR_NETWORK = os.getenv("STELLAR_NETWORK", "public")
+STELLAR_HORIZON_URL = os.getenv(
+    "STELLAR_HORIZON_URL",
+    "https://horizon-testnet.stellar.org"
+    if STELLAR_NETWORK == "testnet"
+    else "https://horizon.stellar.org",
+)
+STELLAR_USDC_ISSUER = os.getenv(
+    "STELLAR_USDC_ISSUER",
+    "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+    if STELLAR_NETWORK == "testnet"
+    else "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+)
